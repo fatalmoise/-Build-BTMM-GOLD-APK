@@ -27,7 +27,19 @@ jobs:
       - name: Extract BTMM source
         run: |
           ZIP=$(find . -name 'BTMM_GOLD_ANDROID_SOURCE_v1.3_TDI_ADR.zip' | head -n 1)
-          unzip -q "$ZIP" -d project
+          test -n "$ZIP"
+          mkdir -p project
+          unzip -oq "$ZIP" -d project
+
+      - name: Fix Gradle files
+        working-directory: project
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for p in Path(".").rglob("*.gradle"):
+              s = p.read_text()
+              p.write_text(s.replace("\\n", "\n"))
+          PY
 
       - name: Build APK
         working-directory: project
